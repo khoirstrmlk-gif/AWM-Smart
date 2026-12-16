@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWM SMART - Platform Edukasi & Quiz Pelajar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Rewards -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        smart: {
+                            navy: '#0F172A',     // Deep Navy Blue
+                            dark: '#1E3A8A',     // Royal Navy Blue
+                            primary: '#2563EB',  // Vibrant Royal Blue
+                            sky: '#0284C7',      // Sky Blue
+                            cyan: '#06B6D4',     // Bright Cyan Accent
+                            light: '#EFF6FF',    // Soft Ice Blue
+                            surface: '#F8FAFC',  // Clean Slate Blue Tint
+                            gold: '#F59E0B'      // Warm Gold Accent
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #E0F2FE;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93C5FD;
+            border-radius: 999px;
+        }
+        @keyframes pulse-flame {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.16); }
+        }
+        .animate-flame {
+            animation: pulse-flame 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Main Mobile/Desktop App Wrapper -->
+    <div class="w-full max-w-5xl bg-smart-surface min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+        <!-- ========================================== -->
+        <!-- 1. AUTHENTICATION SCREEN (LOGIN & DAFTAR)  -->
+        <!-- ========================================== -->
+        <div id="auth-screen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-smart-navy via-smart-dark to-smart-primary text-white">
+            <!-- Header Branding -->
+            <div class="text-center mt-6">
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-sky-400 to-blue-600 rounded-3xl flex items-center justify-center shadow-lg border-2 border-sky-200/70 mb-4 transform -rotate-3">
+                    <span class="text-4xl">🧭</span>
+                </div>
+                <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-sky-300">AWM SMART</h1>
+                <p class="text-xs text-blue-100/90 tracking-wider uppercase font-semibold mt-1">Platform Edukasi & Quiz Pramuka Penegak</p>
+                <p class="text-xs text-slate-300 mt-1.5">Cerdas Berwawasan, Tangguh Berkarakter & Peduli Sesama</p>
+            </div>
+
+            <!-- Auth Card -->
+            <div class="bg-white text-slate-800 rounded-3xl p-6 shadow-2xl my-5 w-full max-w-md mx-auto border border-blue-100">
+                <!-- Toggle Tab Login / Daftar -->
+                <div class="grid grid-cols-2 bg-smart-light p-1 rounded-xl mb-5 border border-blue-200/60">
+                    <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2 text-sm font-bold rounded-lg bg-smart-primary text-white shadow transition">Masuk</button>
+                    <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-2 text-sm font-bold rounded-lg text-smart-dark transition">Daftar Baru</button>
+                </div>
+
+                <!-- Form Login -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email atau Username</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-blue-400"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" id="login-identifier" required placeholder="Contoh: pelajar_smart / email@sekolah.id" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-blue-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="login-password" required placeholder="Masukkan kata sandi" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-smart-dark to-smart-primary hover:opacity-95 text-white font-bold rounded-xl shadow-md shadow-blue-500/25 transition active:scale-[0.98] text-sm mt-2">
+                        Masuk ke Akun <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </form>
+
+                <!-- Form Register -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                        <input type="text" id="reg-fullname" required placeholder="Contoh: Arya Pratama" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                            <input type="text" id="reg-username" required placeholder="arya_smart" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email Aktif</label>
+                            <input type="email" id="reg-email" required placeholder="nama@siswa.sch.id" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-smart-primary focus:ring-2 focus:ring-smart-primary/20">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl shadow-md shadow-sky-500/25 transition active:scale-[0.98] text-sm mt-1">
+                        Daftar Akun Baru
+                    </button>
+                </form>
+
+                <!-- Divider & Demo Button -->
+                <div class="relative my-4">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                    <div class="relative flex justify-center text-xs"><span class="px-2 bg-white text-slate-400">atau coba langsung</span></div>
+                </div>
+
+                <button type="button" onclick="loginAsDemo()" class="w-full py-2.5 bg-sky-50 hover:bg-sky-100 text-smart-dark font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 border border-sky-200">
+                    <i class="fa-solid fa-bolt text-sky-600"></i> Masuk dengan Akun Demo
+                </button>
+            </div>
+
+            <p class="text-center text-[11px] text-sky-200/80 mb-2">Selamat Datang di AWM SMART • Belajar & Beraksi Positif</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. MAIN APPLICATION (SETELAH LOGIN)        -->
+        <!-- ========================================== -->
+        <div id="main-app" class="hidden w-full flex-1 flex flex-col md:flex-row pb-20 md:pb-0">
+            
+            <!-- DESKTOP SIDEBAR NAVIGATION -->
+            <aside class="hidden md:flex md:w-64 bg-gradient-to-b from-smart-navy via-smart-dark to-blue-900 text-white flex-col justify-between p-5 shrink-0">
+                <div>
+                    <div class="flex items-center gap-3 pb-5 border-b border-blue-400/20">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-sky-400 to-blue-500 rounded-xl flex items-center justify-center text-white font-extrabold text-xl shadow">
+                            🧭
+                        </div>
+                        <div>
+                            <h1 class="font-display font-extrabold text-base text-sky-300 leading-none">AWM SMART</h1>
+                            <p class="text-[10px] text-blue-200 mt-1">Edukasi & Quiz Penegak</p>
+                        </div>
+                    </div>
+
+                    <nav class="mt-6 space-y-2">
+                        <button onclick="switchTab('home')" id="side-home" class="side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-sky-500/25 text-sky-200 font-bold text-sm transition text-left border border-sky-400/30">
+                            <i class="fa-solid fa-house w-5"></i> Beranda
+                        </button>
+                        <button onclick="switchTab('quiz')" id="side-quiz" class="side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left">
+                            <i class="fa-solid fa-compass w-5"></i> Quiz Harian
+                        </button>
+                        <button onclick="switchTab('missions')" id="side-missions" class="side-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bullhorn w-5"></i> Misi & Kampanye</span>
+                            <span id="side-mission-badge" class="bg-sky-400 text-smart-navy text-[10px] font-extrabold px-2 py-0.5 rounded-full">4</span>
+                        </button>
+                        <button onclick="switchTab('leaderboard')" id="side-leaderboard" class="side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left">
+                            <i class="fa-solid fa-trophy w-5"></i> Papan Peringkat
+                        </button>
+                        <button onclick="switchTab('profile')" id="side-profile" class="side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left">
+                            <i class="fa-solid fa-user-shield w-5"></i> Profil Saya
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-blue-400/20">
+                    <button onclick="handleLogout()" class="w-full py-2.5 px-4 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition border border-rose-400/20">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT COLUMN (HEADER + MAIN VIEWS) -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <!-- Top App Bar -->
+                <header class="bg-gradient-to-r from-smart-navy via-smart-dark to-smart-primary md:bg-none md:bg-white text-white md:text-smart-navy px-5 pt-5 pb-6 md:py-4 rounded-b-3xl md:rounded-none shadow-lg md:shadow-xs md:border-b md:border-blue-100 sticky top-0 z-30">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div id="header-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-inner border-2 border-sky-200">
+                                A
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h2 id="header-username" class="font-display font-bold text-base leading-tight">Pengguna SMART</h2>
+                                    <span id="header-rank-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/25 text-sky-200 md:bg-blue-100 md:text-smart-dark border border-sky-300/40">Tunas Muda</span>
+                                </div>
+                                <p id="header-subtitle" class="text-xs text-blue-200 md:text-slate-500 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-seedling text-sky-300 md:text-smart-primary text-[10px]"></i> AWM SMART • Pramuka Penegak
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Streak & XP Pill -->
+                        <div class="flex items-center gap-2">
+                            <div class="bg-white/15 md:bg-orange-50 backdrop-blur-sm px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/15 md:border-orange-200" title="Daily Streak">
+                                <i class="fa-solid fa-fire text-amber-300 md:text-orange-500 animate-flame text-sm"></i>
+                                <span id="header-streak" class="font-bold text-xs text-white md:text-orange-700">0</span>
+                            </div>
+                            <div class="bg-sky-400/25 md:bg-blue-50 backdrop-blur-sm px-2.5 py-1.5 rounded-xl flex items-center gap-1 border border-sky-300/40 md:border-blue-200" title="Total XP">
+                                <i class="fa-solid fa-star text-amber-300 md:text-smart-primary text-xs"></i>
+                                <span id="header-xp" class="font-bold text-xs text-sky-100 md:text-smart-dark">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- CONTENT VIEWS CONTAINER -->
+                <main class="flex-1 px-4 md:px-6 pt-4 md:pt-6 pb-6 space-y-5 max-w-3xl w-full mx-auto">
+
+                    <!-- ============================== -->
+                    <!-- TAB 1: BERANDA / DASHBOARD     -->
+                    <!-- ============================== -->
+                    <section id="view-home" class="space-y-5">
+                        
+                        <!-- Status Card & Level Progress -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-smart-primary">Tingkatan Tunas (XP)</span>
+                                <span id="level-progress-text" class="text-xs font-semibold text-smart-sky">0 / 200 XP menuju Tunas Tumbuh</span>
+                            </div>
+                            <div class="w-full h-3 bg-smart-light rounded-full overflow-hidden p-0.5 border border-blue-100">
+                                <div id="level-progress-bar" class="h-full bg-gradient-to-r from-smart-dark via-smart-primary to-sky-400 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100 text-center">
+                                <div class="bg-smart-light/70 p-2.5 rounded-xl border border-blue-100">
+                                    <p class="text-[11px] text-slate-500">Daily Streak</p>
+                                    <p class="font-display font-extrabold text-base text-orange-600 mt-0.5"><span id="dash-streak">0</span> Hari 🔥</p>
+                                </div>
+                                <div class="bg-smart-light/70 p-2.5 rounded-xl border border-blue-100">
+                                    <p class="text-[11px] text-slate-500">Total XP</p>
+                                    <p class="font-display font-extrabold text-base text-smart-primary mt-0.5"><span id="dash-xp">0</span> XP</p>
+                                </div>
+                                <div class="bg-smart-light/70 p-2.5 rounded-xl border border-blue-100">
+                                    <p class="text-[11px] text-slate-500">Misi Minggu Ini</p>
+                                    <p class="font-display font-extrabold text-base text-smart-navy mt-0.5"><span id="dash-missions">0</span>/4</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Banner Quiz Harian Cepat -->
+                        <div class="bg-gradient-to-r from-smart-dark via-smart-primary to-sky-600 rounded-2xl p-5 text-white shadow-md shadow-blue-600/15 relative overflow-hidden">
+                            <div class="relative z-10 flex items-center justify-between">
+                                <div class="max-w-[74%]">
+                                    <span id="quiz-daily-badge" class="inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md bg-sky-300 text-smart-navy mb-1.5">Tantangan Hari Ini</span>
+                                    <h3 class="font-display font-bold text-base md:text-lg leading-snug">Quiz Harian Pramuka Penegak</h3>
+                                    <p class="text-xs text-blue-100 mt-1">Jawab 5 soal kepramukaan & wawasan (+25 XP/soal) untuk menjaga api Streak harianmu!</p>
+                                    <button onclick="switchTab('quiz')" id="dash-quiz-btn" class="mt-3.5 px-4 py-2 bg-white hover:bg-sky-50 text-smart-dark font-bold text-xs rounded-xl shadow transition inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-play text-smart-primary"></i> Mulai Quiz Harian
+                                    </button>
+                                </div>
+                                <div class="text-5xl md:text-6xl opacity-95 transform rotate-6">🧭</div>
+                            </div>
+                        </div>
+
+                        <!-- Misi Kampanye Unggulan -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5">
+                                <h3 class="font-display font-bold text-sm text-smart-navy">Misi Share Edukasi (1x / Minggu)</h3>
+                                <button onclick="switchTab('missions')" class="text-xs font-semibold text-smart-primary hover:underline">Lihat Semua →</button>
+                            </div>
+                            <div id="dash-mission-preview" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                <!-- Diisi via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Top 3 Leaderboard Preview -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-display font-bold text-sm text-smart-navy flex items-center gap-1.5">
+                                    <i class="fa-solid fa-trophy text-amber-500"></i> Papan Peringkat Bersama
+                                </h3>
+                                <button onclick="switchTab('leaderboard')" class="text-xs font-semibold text-smart-primary hover:underline">Klasemen Lengkap →</button>
+                            </div>
+                            <div id="dash-leaderboard-preview" class="space-y-2">
+                                <!-- Diisi via JS -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================== -->
+                    <!-- TAB 2: QUIZ HARIAN             -->
+                    <!-- ============================== -->
+                    <section id="view-quiz" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-blue-100">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                <div>
+                                    <h2 class="font-display font-bold text-lg text-smart-navy">Quiz Harian AWM SMART</h2>
+                                    <p class="text-xs text-slate-500">Kepramukaan Penegak, Sandi, Pionering, P3K & Wawasan Kebangsaan</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">
+                                        🔥 <span id="quiz-streak-display">0</span> Streak
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- State 1: Intro Quiz -->
+                            <div id="quiz-intro" class="text-center py-6 space-y-4">
+                                <div class="w-20 h-20 mx-auto bg-blue-100 rounded-full flex items-center justify-center text-4xl shadow-inner border-2 border-blue-200">
+                                    🧭
+                                </div>
+                                <div>
+                                    <h3 id="quiz-intro-title" class="font-display font-bold text-base text-smart-navy">Tantangan Quiz Harian</h3>
+                                    <p class="text-xs text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed">
+                                        Selesaikan 5 soal edukasi Pramuka Penegak. Setiap jawaban benar bernilai <strong class="text-smart-primary">+25 XP</strong> dan bonus selesai <strong class="text-smart-primary">+50 XP</strong> serta menambah <strong class="text-orange-600">+1 Streak</strong>!
+                                    </p>
+                                </div>
+                                <div id="quiz-already-done-notice" class="hidden bg-sky-50 border border-sky-200 text-smart-dark p-3.5 rounded-xl text-xs max-w-md mx-auto">
+                                    <i class="fa-solid fa-circle-check mr-1 text-smart-primary"></i> <strong>Quiz Harian hari ini sudah selesai!</strong> Kamu tetap bisa memainkan <em>Mode Latihan Quiz Tambahan</em> di bawah ini untuk mengasah wawasan dan mengumpulkan ekstra XP.
+                                </div>
+                                <button id="quiz-start-btn" onclick="startQuiz()" class="w-full max-w-sm mx-auto py-3 bg-gradient-to-r from-smart-dark to-smart-primary hover:opacity-95 text-white font-bold rounded-xl shadow-md shadow-blue-500/25 transition text-sm">
+                                    Mulai Quiz Harian
+                                </button>
+                            </div>
+
+                            <!-- State 2: Active Question -->
+                            <div id="quiz-active" class="hidden space-y-4">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                                    <span id="quiz-progress-label">Soal 1 dari 5</span>
+                                    <span class="text-smart-primary font-bold">+25 XP / Soal</span>
+                                </div>
+                                <div class="w-full h-2 bg-blue-100 rounded-full overflow-hidden">
+                                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-smart-primary to-sky-400 transition-all duration-300" style="width: 20%;"></div>
+                                </div>
+
+                                <div class="bg-smart-light p-4 rounded-xl border border-blue-200/80">
+                                    <span id="quiz-category-tag" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-smart-primary text-white">Sandi & Isyarat</span>
+                                    <p id="quiz-question-text" class="font-semibold text-sm text-smart-navy mt-2 leading-relaxed">
+                                        Pertanyaan akan muncul di sini...
+                                    </p>
+                                </div>
+
+                                <div id="quiz-options" class="space-y-2.5">
+                                    <!-- Pilihan jawaban di-render via JS -->
+                                </div>
+
+                                <div id="quiz-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+                                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden w-full py-3 bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-95 text-white font-bold rounded-xl shadow transition text-sm">
+                                    Pertanyaan Selanjutnya →
+                                </button>
+                            </div>
+
+                            <!-- State 3: Quiz Result -->
+                            <div id="quiz-result" class="hidden text-center py-5 space-y-4">
+                                <div class="text-5xl">🎉</div>
+                                <div>
+                                    <h3 class="font-display font-extrabold text-xl text-smart-navy">Luar Biasa!</h3>
+                                    <p id="quiz-result-subtitle" class="text-xs text-slate-500 mt-1">Quiz Harian telah selesai</p>
+                                </div>
+                                <div class="bg-smart-light rounded-2xl p-4 border border-blue-200 grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                                    <div>
+                                        <p class="text-[11px] text-slate-500">Jawaban Benar</p>
+                                        <p id="quiz-result-score" class="font-display font-extrabold text-lg text-smart-navy">4 / 5</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] text-slate-500">XP Diperoleh</p>
+                                        <p id="quiz-result-xp" class="font-display font-extrabold text-lg text-smart-primary">+150 XP</p>
+                                    </div>
+                                </div>
+                                <div id="quiz-streak-banner" class="bg-orange-50 border border-orange-200 rounded-xl p-3 flex items-center justify-center gap-2 text-orange-800 text-xs font-bold max-w-sm mx-auto">
+                                    <i class="fa-solid fa-fire text-orange-500 text-base"></i>
+                                    <span id="quiz-streak-banner-text">+1 Streak Harian! Tetap konsisten setiap hari!</span>
+                                </div>
+                                <button onclick="resetQuizUI()" class="w-full max-w-sm mx-auto py-3 bg-smart-dark hover:bg-smart-primary text-white font-bold rounded-xl text-sm shadow transition">
+                                    Selesai & Kembali
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================== -->
+                    <!-- TAB 3: MISI AKSI & KAMPANYE    -->
+                    <!-- ============================== -->
+                    <section id="view-missions" class="hidden space-y-4">
+                        <div class="bg-gradient-to-r from-smart-navy via-smart-dark to-smart-primary text-white p-4 rounded-2xl shadow-sm">
+                            <h2 class="font-display font-bold text-base">Misi Share Edukasi Positif</h2>
+                            <p class="text-xs text-blue-100 mt-1 leading-relaxed">
+                                Sebarkan poster edukasi ke media sosial (WhatsApp Story, IG, TikTok). Setiap misi dapat diklaim <strong>1 kali dalam seminggu (cooldown 7 hari)</strong>. Unduh poster otomatis di bawah ini, bagikan, lalu unggah bukti screenshot untuk klaim XP!
+                            </p>
+                        </div>
+
+                        <div id="missions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <!-- Daftar Misi dirender via JS -->
+                        </div>
+                    </section>
+
+                    <!-- ============================== -->
+                    <!-- TAB 4: PERINGKAT / LEADERBOARD -->
+                    <!-- ============================== -->
+                    <section id="view-leaderboard" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <h2 class="font-display font-bold text-base text-smart-navy">Papan Peringkat AWM SMART</h2>
+                                    <p class="text-xs text-slate-500">Seluruh pengguna terdaftar berdasarkan total XP & Streak</p>
+                                </div>
+                                <span id="sync-status-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-smart-dark flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-smart-primary animate-pulse"></span> Live Klasemen
+                                </span>
+                            </div>
+
+                            <div id="full-leaderboard-list" class="space-y-2.5 mt-3">
+                                <!-- Diisi via JS -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================== -->
+                    <!-- TAB 5: PROFIL ANGGOTA          -->
+                    <!-- ============================== -->
+                    <section id="view-profile" class="hidden space-y-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-blue-100 text-center">
+                            <div id="profile-avatar" class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-smart-dark via-smart-primary to-sky-400 text-white flex items-center justify-center text-3xl font-extrabold shadow-md border-4 border-blue-100">
+                                A
+                            </div>
+                            <h2 id="profile-name" class="font-display font-bold text-lg text-smart-navy mt-3">Nama Pengguna</h2>
+                            <p id="profile-username-tag" class="text-xs font-semibold text-smart-primary">@username</p>
+                            <p id="profile-email" class="text-xs text-slate-500 mt-0.5">email@sekolah.sch.id</p>
+                            
+                            <div class="inline-flex items-center gap-2 mt-3 px-3.5 py-1 rounded-full bg-smart-light text-smart-dark text-xs font-bold border border-blue-200">
+                                <span>🌱</span>
+                                <span id="profile-tingkat-badge" class="text-smart-primary">Tunas Muda</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100">
+                                <div>
+                                    <p class="text-xs text-slate-400">Total XP</p>
+                                    <p id="profile-xp" class="font-display font-bold text-base text-smart-navy">0</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400">Daily Streak</p>
+                                    <p id="profile-streak" class="font-display font-bold text-base text-orange-600">0 Hari</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400">Misi Aksi</p>
+                                    <p id="profile-missions-count" class="font-display font-bold text-base text-smart-primary">0 / 4</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lencana / Badges -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100">
+                            <h3 class="font-display font-bold text-sm text-smart-navy mb-3">Lencana Pencapaian</h3>
+                            <div class="grid grid-cols-3 gap-2.5 text-center" id="profile-badges">
+                                <!-- Diisi via JS -->
+                            </div>
+                        </div>
+
+                        <button onclick="handleLogout()" class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl border border-rose-200 text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar dari Akun
+                        </button>
+                    </section>
+
+                </main>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- MOBILE BOTTOM NAVIGATION BAR               -->
+            <!-- ========================================== -->
+            <nav class="md:hidden fixed bottom-0 w-full max-w-5xl bg-white border-t border-blue-100 px-2 py-2 flex justify-around items-center z-40 shadow-[0_-4px_12px_rgba(30,58,138,0.06)]">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-smart-primary font-bold transition">
+                    <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                    <span class="text-[10px]">Beranda</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-smart-primary transition">
+                    <i class="fa-solid fa-compass text-lg mb-0.5"></i>
+                    <span class="text-[10px]">Quiz</span>
+                </button>
+                <button onclick="switchTab('missions')" id="nav-missions" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-smart-primary transition relative">
+                    <i class="fa-solid fa-bullhorn text-lg mb-0.5"></i>
+                    <span class="text-[10px]">Misi Aksi</span>
+                    <span id="nav-mission-dot" class="w-2 h-2 bg-sky-500 rounded-full absolute top-1 right-3"></span>
+                </button>
+                <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-smart-primary transition">
+                    <i class="fa-solid fa-trophy text-lg mb-0.5"></i>
+                    <span class="text-[10px]">Peringkat</span>
+                </button>
+                <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-smart-primary transition">
+                    <i class="fa-solid fa-user-shield text-lg mb-0.5"></i>
+                    <span class="text-[10px]">Profil</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL DETAIL MISI & GENERATOR POSTER       -->
+        <!-- ========================================== -->
+        <div id="mission-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl border border-blue-100">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span id="modal-mission-tag" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-smart-dark">Kampanye Edukasi</span>
+                        <h3 id="modal-mission-title" class="font-display font-bold text-base text-smart-navy mt-1">Judul Misi</h3>
+                    </div>
+                    <button onclick="closeMissionModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-blue-100 flex items-center justify-center text-slate-600 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Step 1: Poster Otomatis HTML5 Canvas -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-smart-navy">1. Poster Ajakan Positif</span>
+                        <span id="modal-mission-xp" class="text-xs font-extrabold text-smart-primary">+100 XP</span>
+                    </div>
+                    <div class="bg-smart-light p-2 rounded-2xl border border-blue-200/70 flex justify-center">
+                        <canvas id="poster-canvas" width="600" height="750" class="w-full max-w-[260px] h-auto rounded-xl shadow-md"></canvas>
+                    </div>
+                    <button type="button" onclick="downloadPoster()" class="w-full py-2.5 bg-gradient-to-r from-smart-dark to-smart-primary hover:opacity-95 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-download"></i> Download Poster Kampanye
+                    </button>
+                </div>
+
+                <!-- Step 2: Caption Siap Salin -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-smart-navy">2. Caption Ajakan (Siap Bagikan)</span>
+                        <button type="button" onclick="copyMissionCaption()" class="text-xs font-bold text-smart-primary hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Salin Teks
+                        </button>
+                    </div>
+                    <textarea id="modal-mission-caption" readonly rows="3" class="w-full p-2.5 text-xs bg-smart-light/60 border border-blue-200 rounded-xl text-slate-700 focus:outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Step 3: Upload Bukti Share & Klaim XP -->
+                <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                    <span class="text-xs font-bold text-smart-navy block">3. Unggah Bukti Share (Batas 1x per Minggu)</span>
+                    
+                    <div id="mission-completed-box" class="hidden bg-sky-50 border border-sky-200 p-3.5 rounded-xl text-center space-y-1">
+                        <p class="text-xs font-bold text-smart-dark"><i class="fa-solid fa-clock mr-1 text-smart-primary"></i> Misi Sudah Diklaim Minggu Ini!</p>
+                        <p id="mission-cooldown-text" class="text-[11px] text-slate-600">Tersedia lagi dalam 7 hari ke depan.</p>
+                    </div>
+
+                    <div id="mission-upload-area" class="space-y-3">
+                        <label class="block cursor-pointer">
+                            <input type="file" id="proof-file-input" accept="image/*" onchange="handleProofFileSelect(event)" class="hidden">
+                            <div id="upload-dropzone" class="border-2 border-dashed border-blue-300 hover:border-smart-primary rounded-2xl p-4 text-center bg-smart-light/50 transition">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-smart-primary mb-1"></i>
+                                <p class="text-xs font-semibold text-slate-700">Pilih Foto / Screenshot Bukti Share</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Format JPG, PNG, atau WEBP</p>
+                            </div>
+                        </label>
+
+                        <!-- Preview Gambar Bukti -->
+                        <div id="proof-preview-container" class="hidden relative rounded-xl overflow-hidden border border-blue-200 bg-slate-100">
+                            <img id="proof-preview-img" src="" alt="Preview Bukti" class="w-full max-h-44 object-contain mx-auto">
+                            <button type="button" onclick="clearProofFile()" class="absolute top-2 right-2 bg-slate-900/70 text-white w-7 h-7 rounded-full text-xs flex items-center justify-center">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+
+                        <button type="button" id="claim-mission-btn" onclick="submitMissionProof()" disabled class="w-full py-3 bg-slate-300 text-slate-500 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i class="fa-solid fa-award"></i> Kirim & Klaim XP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & FIREBASE SYNC           -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- 1. DATA BANK SOAL KEPRAMUKAAN PENEGAK & EDUKASI ---
+        const QUIZ_QUESTIONS = [
+            {
+                category: "Kepramukaan Penegak",
+                question: "Rentang usia peserta didik golongan Pramuka Penegak adalah...",
+                options: [
+                    "11 sampai 15 tahun",
+                    "16 sampai 20 tahun",
+                    "21 sampai 25 tahun",
+                    "7 sampai 10 tahun"
+                ],
+                answer: 1
+            },
+            {
+                category: "Kode Kehormatan",
+                question: "Kode kehormatan bagi Pramuka Penegak terdiri atas...",
+                options: [
+                    "Dwi Satya dan Dwi Darma",
+                    "Tri Satya dan Dasa Darma",
+                    "Panca Prasetya dan Tri Darma",
+                    "Tri Satya dan Dwi Darma"
+                ],
+                answer: 1
+            },
+            {
+                category: "Struktur Penegak",
+                question: "Satuan terkecil dalam Pramuka Penegak yang beranggotakan 6 hingga 8 orang disebut...",
+                options: [
+                    "Barung",
+                    "Regu",
+                    "Sangga",
+                    "Reka"
+                ],
+                answer: 2
+            },
+            {
+                category: "Sandi Morse",
+                question: "Huruf 'S' dan 'O' dalam sandi Morse secara berurutan dilambangkan dengan...",
+                options: [
+                    "• • • dan — — —",
+                    "— — — dan • • •",
+                    "• — • dan — • —",
+                    "• • dan — —"
+                ],
+                answer: 0
+            },
+            {
+                category: "Pionering & Tali Temali",
+                question: "Simpul yang paling tepat digunakan untuk memulai dan mengakhiri ikatan palang maupun silang adalah...",
+                options: [
+                    "Simpul Hidup",
+                    "Simpul Pangkal",
+                    "Simpul Tiang",
+                    "Simpul Anyam"
+                ],
+                answer: 1
+            },
+            {
+                category: "Kesehatan Remaja",
+                question: "Dampak utama penyalahgunaan narkotika dan zat adiktif bagi pelajar adalah...",
+                options: [
+                    "Meningkatkan konsentrasi belajar",
+                    "Merusak sistem saraf, masa depan, dan prestasi akademik",
+                    "Menambah daya tahan tubuh",
+                    "Memperkuat ingatan jangka panjang"
+                ],
+                answer: 1
+            },
+            {
+                category: "Sejarah Kepanduan",
+                question: "Bapak Pandu Dunia yang lahir pada tanggal 22 Februari 1857 adalah...",
+                options: [
+                    "Sri Sultan Hamengkubuwono IX",
+                    "Lord Robert Baden-Powell",
+                    "K.H. Agus Salim",
+                    "Soeprijadi"
+                ],
+                answer: 1
+            },
+            {
+                category: "P3K & Kesehatan",
+                question: "Tindakan pertolongan pertama paling tepat saat menangani luka memar atau keseleo ringan adalah metode RICE, yang berarti...",
+                options: [
+                    "Rest, Ice, Compression, Elevation",
+                    "Run, Ice, Clean, Exercise",
+                    "Rest, Injection, Cover, Emergency",
+                    "Relax, Inside, Cold, Energy"
+                ],
+                answer: 0
+            },
+            {
+                category: "Lambang Tunas Kelapa",
+                question: "Pencipta lambang Tunas Kelapa sebagai simbol tunas penerus bangsa yang berguna adalah...",
+                options: [
+                    "H. Mutahar",
+                    "Soenardjo Atmodipuro",
+                    "W.R. Supratman",
+                    "Ki Hajar Dewantara"
+                ],
+                answer: 1
+            },
+            {
+                category: "Anti-Judi Online",
+                question: "Mengapa judi online sangat berbahaya dan harus dijauhi oleh kalangan pelajar?",
+                options: [
+                    "Karena algoritma sistemnya dirancang merugikan pemain, memicu kecanduan, dan merusak keuangan",
+                    "Karena membutuhkan koneksi internet cepat",
+                    "Karena hanya bisa dimainkan malam hari",
+                    "Karena membutuhkan perangkat mahal"
+                ],
+                answer: 0
+            }
+        ];
+
+        // --- 2. DATA MISI KAMPANYE & POSTER (TANPA UNSUR AMBALAN & NAMA PENGKAMPANYE) ---
+        const CAMPAIGNS_DATA = [
+            {
+                id: "misi_narkoba",
+                tag: "Anti-Narkoba",
+                title: "Generasi Emas Tanpa Narkoba",
+                shortDesc: "Kampanye menjauhi penyalahgunaan narkotika & zat adiktif di kalangan pelajar.",
+                xp: 100,
+                badgeIcon: "🛡️",
+                themeColors: ["#0F172A", "#1D4ED8", "#38BDF8"],
+                posterHeadline: "GENERASI EMAS
+TANPA NARKOBA!",
+                posterSub: "Prestasi Yes, Narkoba No! Masa depan cerah dimulai dari berani berkata TIDAK pada narkoba.",
+                caption: "Masa depan cerah dimulai dari keberanian berkata TIDAK pada narkoba! 🛡️✨
+Mari wujudkan generasi muda Indonesia yang sehat, cerdas, berprestasi, dan bebas dari penyalahgunaan narkotika & zat adiktif. 🇮🇩💪
+
+#AWMSMART #GenerasiEmasTanpaNarkoba #StopNarkoba #PelajarBerprestasi #HidupSehat"
+            },
+            {
+                id: "misi_judol",
+                tag: "Anti-Judi Online",
+                title: "Stop Judi Online, Jaga Masa Depan",
+                shortDesc: "Edukasi bahaya kecanduan judi online yang merusak ekonomi dan mental remaja.",
+                xp: 100,
+                badgeIcon: "🚫",
+                themeColors: ["#1E1B4B", "#1E40AF", "#60A5FA"],
+                posterHeadline: "STOP JUDI ONLINE,
+JAGA MASA DEPAN!",
+                posterSub: "Kemenangan semu hanya jebakan. Lindungi diri, keluarga, dan tabungan masa depanmu dari judi online.",
+                caption: "Judi online bukanlah jalan pintas menuju kesuksesan, melainkan jebakan yang menghancurkan masa depan dan kesehatan mental! 🚫⚠️
+Mari lindungi diri serta lingkungan kita dari bahaya judi online dan fokus berkarya positif! 🚀✨
+
+#AWMSMART #StopJudiOnline #AntiJudol #GenerasiCerdas #JagaMasaDepan"
+            },
+            {
+                id: "misi_bullying",
+                tag: "Anti-Bullying",
+                title: "Anti-Bullying & Bijak Bermedia Sosial",
+                shortDesc: "Menebar empati, persaudaraan, dan etika digital di lingkungan sekolah & medsos.",
+                xp: 80,
+                badgeIcon: "🤝",
+                themeColors: ["#0C4A6E", "#0284C7", "#7DD3FC"],
+                posterHeadline: "STOP BULLYING!
+TEBAR PERSAUDARAAN",
+                posterSub: "Cinta kasih sesama manusia. Jadilah sahabat yang menguatkan, bukan menjatuhkan.",
+                caption: "Stop Bullying! 🤝💙
+Setiap orang berhak merasa aman, dihargai, dan didukung. Mari ciptakan ruang sekolah dan media sosial yang ramah, penuh empati, serta bebas dari perundungan!
+
+#AWMSMART #StopBullying #BijakBermedsos #TebarKebaikan #SahabatPelajar"
+            },
+            {
+                id: "misi_lingkungan",
+                tag: "Peduli Lingkungan",
+                title: "Pelajar Peduli Lingkungan & Anti Plastik",
+                shortDesc: "Aksi nyata membawa tumbler & mengurangi sampah plastik sekali pakai sehari-hari.",
+                xp: 80,
+                badgeIcon: "🌍",
+                themeColors: ["#0F172A", "#0369A1", "#34D399"],
+                posterHeadline: "PEDULI LINGKUNGAN,
+BUMI LESTARI!",
+                posterSub: "Kurangi sampah plastik sekali pakai, bawa tumbler sendiri, dan jaga keasrian bumi kita.",
+                caption: "Bumi bukan warisan nenek moyang, melainkan titipan anak cucu kita. 🌍♻️
+Yuk mulai langkah kecil hari ini dengan membawa botol minum sendiri dan mengurangi sampah plastik sekali pakai!
+
+#AWMSMART #PeduliLingkungan #DietKantongPlastik #BumiLestari #AksiHijau"
+            }
+        ];
+
+        // --- 3. DATA SIMULASI ANGGOTA LEADERBOARD ---
+        const MOCK_MEMBERS = [
+            { username: "galih_pratama", fullName: "Galih Prakoso", xp: 1050, streak: 9 },
+            { username: "sekar_ayu", fullName: "Sekar Ayu Ningrum", xp: 760, streak: 8 },
+            { username: "bagas_satria", fullName: "Bagas Satria", xp: 540, streak: 6 },
+            { username: "nadia_laras", fullName: "Nadia Larasati", xp: 330, streak: 5 },
+            { username: "dimas_wahyu", fullName: "Dimas Wahyu", xp: 210, streak: 4 },
+            { username: "citra_dewi", fullName: "Citra Dewi", xp: 140, streak: 3 }
+        ];
+
+        // --- 4. KONSTANTA & STATE MANAGEMENT ---
+        const STORAGE_USERS_KEY = "awm_smart_users_v2";
+        const STORAGE_CURRENT_KEY = "awm_smart_current_user_v2";
+        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+        let currentUser = null;
+        let currentQuizSet = [];
+        let currentQuestionIndex = 0;
+        let currentQuizScore = 0;
+        let selectedMissionId = null;
+        let selectedProofBase64 = null;
+
+        // Firebase Global State
+        let db = null;
+        let auth = null;
+        let fbUser = null;
+        let cloudLeaderboardMembers = [];
+        const appId = typeof __app_id !== "undefined" ? __app_id : "awm-smart-default";
+
+        // --- INISIALISASI FIREBASE UNTUK PAPAN PERINGKAT BERSAMA ---
+        async function initFirebaseSync() {
+            try {
+                if (typeof __firebase_config === "undefined") return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    fbUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    fbUser = cred.user;
+                }
+
+                // Dengarkan perubahan papan peringkat secara real-time
+                if (fbUser && db) {
+                    const publicCol = collection(db, "artifacts", appId, "public", "data", "leaderboard_users");
+                    onSnapshot(publicCol, (snapshot) => {
+                        const list = [];
+                        snapshot.forEach((docSnap) => {
+                            list.push(docSnap.data());
+                        });
+                        cloudLeaderboardMembers = list;
+                        renderLeaderboard();
+                    }, (err) => {
+                        console.warn("Firestore listener info:", err);
+                    });
+                }
+            } catch (err) {
+                console.warn("Mode penyimpanan lokal aktif:", err);
+            }
+        }
+
+        async function syncUserToCloudLeaderboard(userObj) {
+            if (!fbUser || !db || !userObj || !userObj.username) return;
+            try {
+                const userDocRef = doc(db, "artifacts", appId, "public", "data", "leaderboard_users", userObj.username);
+                await setDoc(userDocRef, {
+                    username: userObj.username,
+                    fullName: userObj.fullName || userObj.username,
+                    xp: Number(userObj.xp) || 0,
+                    streak: Number(userObj.streak) || 0,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.warn("Gagal sinkronisasi klasemen cloud:", e);
+            }
+        }
+
+        // --- 5. HELPER: TOAST NOTIFICATION ---
+        window.showToast = function(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            let bgClass = "bg-smart-navy text-white border-sky-400";
+            let icon = "fa-circle-info text-sky-300";
+            if (type === "success") {
+                bgClass = "bg-smart-dark text-white border-sky-300";
+                icon = "fa-circle-check text-sky-300";
+            } else if (type === "error") {
+                bgClass = "bg-rose-800 text-white border-rose-400";
+                icon = "fa-circle-exclamation text-rose-300";
+            } else if (type === "xp") {
+                bgClass = "bg-blue-700 text-white border-amber-300";
+                icon = "fa-star text-amber-300";
+            }
+
+            toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transform transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "-translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        // --- 6. SISTEM AUTENTIKASI & PENYIMPANAN PENGGUNA ---
+        function getUsersDB() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveUsersDB(users) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+        }
+
+        function normalizeMissionClaims(user) {
+            if (!user.missionClaims || typeof user.missionClaims !== "object") {
+                user.missionClaims = {};
+                if (Array.isArray(user.completedMissions)) {
+                    user.completedMissions.forEach(mId => {
+                        user.missionClaims[mId] = Date.now();
+                    });
+                }
+            }
+            return user;
+        }
+
+        function syncCurrentUser() {
+            if (!currentUser) return;
+            normalizeMissionClaims(currentUser);
+            localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(currentUser));
+            const users = getUsersDB();
+            const idx = users.findIndex(u => u.username === currentUser.username);
+            if (idx !== -1) {
+                users[idx] = currentUser;
+            } else {
+                users.push(currentUser);
+            }
+            saveUsersDB(users);
+            syncUserToCloudLeaderboard(currentUser);
+        }
+
+        window.switchAuthTab = function(tab) {
+            const loginForm = document.getElementById("login-form");
+            const regForm = document.getElementById("register-form");
+            const loginBtn = document.getElementById("tab-login-btn");
+            const regBtn = document.getElementById("tab-register-btn");
+
+            if (tab === "login") {
+                loginForm.classList.remove("hidden");
+                regForm.classList.add("hidden");
+                loginBtn.className = "py-2 text-sm font-bold rounded-lg bg-smart-primary text-white shadow transition";
+                regBtn.className = "py-2 text-sm font-bold rounded-lg text-smart-dark transition";
+            } else {
+                loginForm.classList.add("hidden");
+                regForm.classList.remove("hidden");
+                regBtn.className = "py-2 text-sm font-bold rounded-lg bg-smart-primary text-white shadow transition";
+                loginBtn.className = "py-2 text-sm font-bold rounded-lg text-smart-dark transition";
+            }
+        };
+
+        window.handleRegister = function(e) {
+            e.preventDefault();
+            const fullName = document.getElementById("reg-fullname").value.trim();
+            const username = document.getElementById("reg-username").value.trim().toLowerCase().replace(/\s+/g, "_");
+            const email = document.getElementById("reg-email").value.trim().toLowerCase();
+            const password = document.getElementById("reg-password").value;
+
+            const users = getUsersDB();
+            if (users.some(u => u.username === username || u.email === email)) {
+                showToast("Username atau Email sudah terdaftar!", "error");
+                return;
+            }
+
+            const newUser = {
+                fullName,
+                username,
+                email,
+                password,
+                xp: 50, // Bonus daftar baru
+                streak: 1,
+                lastQuizDate: null,
+                missionClaims: {}
+            };
+
+            users.push(newUser);
+            saveUsersDB(users);
+            currentUser = newUser;
+            localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(currentUser));
+            syncUserToCloudLeaderboard(currentUser);
+            showToast(`Selamat Datang di AWM SMART, ${fullName}! (+50 XP)`, "success");
+            enterMainApp();
+        };
+
+        window.handleLogin = function(e) {
+            e.preventDefault();
+            const identifier = document.getElementById("login-identifier").value.trim().toLowerCase();
+            const password = document.getElementById("login-password").value;
+
+            const users = getUsersDB();
+            const found = users.find(u => (u.username === identifier || u.email === identifier) && u.password === password);
+
+            if (!found) {
+                showToast("Email/Username atau Password salah. Coba akun demo atau daftar baru.", "error");
+                return;
+            }
+
+            currentUser = normalizeMissionClaims(found);
+            localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(currentUser));
+            syncUserToCloudLeaderboard(currentUser);
+            showToast(`Selamat Datang di AWM SMART, ${currentUser.fullName}!`, "success");
+            enterMainApp();
+        };
+
+        window.loginAsDemo = function() {
+            const users = getUsersDB();
+            let demoUser = users.find(u => u.username === "pelajar_smart");
+            if (!demoUser) {
+                demoUser = {
+                    fullName: "Raden Arya",
+                    username: "pelajar_smart",
+                    email: "arya@awmsmart.sch.id",
+                    password: "demo",
+                    xp: 260,
+                    streak: 4,
+                    lastQuizDate: null,
+                    missionClaims: {
+                        "misi_lingkungan": Date.now() - (2 * 24 * 60 * 60 * 1000)
+                    }
+                };
+                users.push(demoUser);
+                saveUsersDB(users);
+            }
+            currentUser = normalizeMissionClaims(demoUser);
+            localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(currentUser));
+            syncUserToCloudLeaderboard(currentUser);
+            showToast("Selamat Datang di AWM SMART (Mode Demo)!", "success");
+            enterMainApp();
+        };
+
+        window.handleLogout = function() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_CURRENT_KEY);
+            document.getElementById("main-app").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            showToast("Anda telah keluar dari akun.", "info");
+        };
+
+        // --- 7. KALKULASI TINGKATAN BERBASIS TUNAS ---
+        function getTunasRank(xp) {
+            if (xp >= 1000) {
+                return { title: "Tunas Utama", nextTitle: "Tingkat Tertinggi", min: 1000, next: 1000, pct: 100 };
+            } else if (xp >= 500) {
+                const pct = Math.min(100, Math.round(((xp - 500) / (1000 - 500)) * 100));
+                return { title: "Tunas Mekar", nextTitle: "Tunas Utama", min: 500, next: 1000, pct };
+            } else if (xp >= 200) {
+                const pct = Math.min(100, Math.round(((xp - 200) / (500 - 200)) * 100));
+                return { title: "Tunas Tumbuh", nextTitle: "Tunas Mekar", min: 200, next: 500, pct };
+            } else {
+                const pct = Math.min(100, Math.round((xp / 200) * 100));
+                return { title: "Tunas Muda", nextTitle: "Tunas Tumbuh", min: 0, next: 200, pct };
+            }
+        }
+
+        function getTodayStr() {
+            return new Date().toISOString().split("T")[0];
+        }
+
+        // --- HELPER COOLDOWN MISI 7 HARI (1 MINGGU SEKALI) ---
+        function getMissionCooldownStatus(missionId) {
+            if (!currentUser || !currentUser.missionClaims) {
+                return { onCooldown: false, daysLeft: 0, hoursLeft: 0 };
+            }
+            const lastClaimed = currentUser.missionClaims[missionId];
+            if (!lastClaimed) {
+                return { onCooldown: false, daysLeft: 0, hoursLeft: 0 };
+            }
+            const elapsed = Date.now() - lastClaimed;
+            if (elapsed >= SEVEN_DAYS_MS) {
+                return { onCooldown: false, daysLeft: 0, hoursLeft: 0 };
+            }
+            const remainingMs = SEVEN_DAYS_MS - elapsed;
+            const daysLeft = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+            const hoursLeft = Math.ceil(remainingMs / (60 * 60 * 1000));
+            return { onCooldown: true, daysLeft, hoursLeft };
+        }
+
+        function getCompletedThisWeekCount() {
+            return CAMPAIGNS_DATA.filter(m => getMissionCooldownStatus(m.id).onCooldown).length;
+        }
+
+        // --- 8. RENDER & UPDATE DASHBOARD UI ---
+        function enterMainApp() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("main-app").classList.remove("hidden");
+            updateAllUI();
+            switchTab("home");
+        }
+
+        function updateAllUI() {
+            if (!currentUser) return;
+            normalizeMissionClaims(currentUser);
+            const rank = getTunasRank(currentUser.xp);
+            const initial = (currentUser.fullName || currentUser.username).charAt(0).toUpperCase();
+            const isQuizDoneToday = currentUser.lastQuizDate === getTodayStr();
+            const completedThisWeek = getCompletedThisWeekCount();
+
+            // Header
+            document.getElementById("header-avatar").textContent = initial;
+            document.getElementById("header-username").textContent = currentUser.fullName || currentUser.username;
+            document.getElementById("header-rank-badge").textContent = rank.title;
+            document.getElementById("header-streak").textContent = currentUser.streak;
+            document.getElementById("header-xp").textContent = currentUser.xp;
+
+            // Dashboard Stats
+            document.getElementById("dash-streak").textContent = currentUser.streak;
+            document.getElementById("dash-xp").textContent = currentUser.xp;
+            document.getElementById("dash-missions").textContent = completedThisWeek;
+            document.getElementById("level-progress-bar").style.width = `${rank.pct}%`;
+            document.getElementById("level-progress-text").textContent = rank.next === rank.min
+                ? `Tingkat Tertinggi (${currentUser.xp} XP)`
+                : `${currentUser.xp} / ${rank.next} XP menuju ${rank.nextTitle}`;
+
+            // Quiz Status Banner
+            const quizBadge = document.getElementById("quiz-daily-badge");
+            const dashQuizBtn = document.getElementById("dash-quiz-btn");
+            if (isQuizDoneToday) {
+                quizBadge.textContent = "Selesai Hari Ini ✓";
+                quizBadge.className = "inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md bg-emerald-300 text-smart-navy mb-1.5";
+                dashQuizBtn.innerHTML = `<i class="fa-solid fa-dumbbell text-smart-primary"></i> Mode Latihan Quiz`;
+            } else {
+                quizBadge.textContent = "Tantangan Hari Ini";
+                quizBadge.className = "inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md bg-sky-300 text-smart-navy mb-1.5";
+                dashQuizBtn.innerHTML = `<i class="fa-solid fa-play text-smart-primary"></i> Mulai Quiz Harian`;
+            }
+
+            // Mission Notification Badge
+            const remainingMissions = CAMPAIGNS_DATA.length - completedThisWeek;
+            const navDot = document.getElementById("nav-mission-dot");
+            const sideBadge = document.getElementById("side-mission-badge");
+            if (remainingMissions > 0) {
+                navDot.classList.remove("hidden");
+                sideBadge.textContent = remainingMissions;
+                sideBadge.classList.remove("hidden");
+            } else {
+                navDot.classList.add("hidden");
+                sideBadge.classList.add("hidden");
+            }
+
+            // Profile View
+            document.getElementById("profile-avatar").textContent = initial;
+            document.getElementById("profile-name").textContent = currentUser.fullName;
+            document.getElementById("profile-username-tag").textContent = `@${currentUser.username}`;
+            document.getElementById("profile-email").textContent = currentUser.email;
+            document.getElementById("profile-tingkat-badge").textContent = rank.title;
+            document.getElementById("profile-xp").textContent = currentUser.xp;
+            document.getElementById("profile-streak").textContent = `${currentUser.streak} Hari`;
+            document.getElementById("profile-missions-count").textContent = `${completedThisWeek} / ${CAMPAIGNS_DATA.length}`;
+
+            renderBadges();
+            renderMissions();
+            renderLeaderboard();
+            resetQuizUI();
+        }
+
+        window.switchTab = function(tabName) {
+            const views = ["home", "quiz", "missions", "leaderboard", "profile"];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                
+                // Mobile Nav styling
+                const mobBtn = document.getElementById(`nav-${v}`);
+                if (mobBtn) {
+                    mobBtn.className = v === tabName
+                        ? "nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-smart-primary font-bold transition relative"
+                        : "nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-400 hover:text-smart-primary transition relative";
+                }
+
+                // Desktop Sidebar styling
+                const sideBtn = document.getElementById(`side-${v}`);
+                if (sideBtn) {
+                    if (v === "missions") {
+                        sideBtn.className = v === tabName
+                            ? "side-btn w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sky-500/25 text-sky-200 font-bold text-sm transition text-left border border-sky-400/30"
+                            : "side-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left";
+                    } else {
+                        sideBtn.className = v === tabName
+                            ? "side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-sky-500/25 text-sky-200 font-bold text-sm transition text-left border border-sky-400/30"
+                            : "side-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-blue-100/80 hover:bg-white/10 font-semibold text-sm transition text-left";
+                    }
+                }
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        // --- 9. LOGIKA QUIZ HARIAN & LATIHAN ---
+        window.resetQuizUI = function() {
+            document.getElementById("quiz-intro").classList.remove("hidden");
+            document.getElementById("quiz-active").classList.add("hidden");
+            document.getElementById("quiz-result").classList.add("hidden");
+            document.getElementById("quiz-streak-display").textContent = currentUser ? currentUser.streak : 0;
+
+            const isDone = currentUser && currentUser.lastQuizDate === getTodayStr();
+            const notice = document.getElementById("quiz-already-done-notice");
+            const startBtn = document.getElementById("quiz-start-btn");
+            const titleEl = document.getElementById("quiz-intro-title");
+
+            if (isDone) {
+                notice.classList.remove("hidden");
+                titleEl.textContent = "Mode Latihan Quiz Tambahan";
+                startBtn.textContent = "Mulai Latihan Quiz (+XP)";
+            } else {
+                notice.classList.add("hidden");
+                titleEl.textContent = "Tantangan Quiz Harian";
+                startBtn.textContent = "Mulai Quiz Harian (+Streak & XP)";
+            }
+        };
+
+        window.startQuiz = function() {
+            const shuffled = [...QUIZ_QUESTIONS].sort(() => 0.5 - Math.random());
+            currentQuizSet = shuffled.slice(0, 5);
+            currentQuestionIndex = 0;
+            currentQuizScore = 0;
+
+            document.getElementById("quiz-intro").classList.add("hidden");
+            document.getElementById("quiz-result").classList.add("hidden");
+            document.getElementById("quiz-active").classList.remove("hidden");
+
+            renderQuestion();
+        };
+
+        function renderQuestion() {
+            const q = currentQuizSet[currentQuestionIndex];
+            const total = currentQuizSet.length;
+
+            document.getElementById("quiz-progress-label").textContent = `Soal ${currentQuestionIndex + 1} dari ${total}`;
+            document.getElementById("quiz-progress-bar").style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+            document.getElementById("quiz-category-tag").textContent = q.category;
+            document.getElementById("quiz-question-text").textContent = q.question;
+
+            const feedback = document.getElementById("quiz-feedback");
+            feedback.classList.add("hidden");
+            document.getElementById("quiz-next-btn").classList.add("hidden");
+
+            const optionsContainer = document.getElementById("quiz-options");
+            optionsContainer.innerHTML = "";
+
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-smart-primary bg-white hover:bg-blue-50/60 transition flex items-center gap-3 text-xs sm:text-sm font-medium text-slate-700";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-smart-light text-smart-dark font-bold flex items-center justify-center shrink-0 text-xs border border-blue-200">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => handleAnswerSelect(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswerSelect(selectedIndex, clickedBtn) {
+            const q = currentQuizSet[currentQuestionIndex];
+            const allBtns = document.querySelectorAll(".quiz-opt-btn");
+            allBtns.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById("quiz-feedback");
+            feedback.classList.remove("hidden");
+
+            if (selectedIndex === q.answer) {
+                currentQuizScore++;
+                clickedBtn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3 text-xs sm:text-sm font-bold text-emerald-900";
+                feedback.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Tepat sekali! (+25 XP)`;
+            } else {
+                clickedBtn.className = "quiz-opt-btn w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3 text-xs sm:text-sm font-bold text-rose-900";
+                allBtns[q.answer].className = "quiz-opt-btn w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3 text-xs sm:text-sm font-bold text-emerald-900";
+                feedback.className = "p-3 rounded-xl text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Kurang tepat. Jawaban benar: <strong>${q.options[q.answer]}</strong>`;
+            }
+
+            const nextBtn = document.getElementById("quiz-next-btn");
+            nextBtn.classList.remove("hidden");
+            nextBtn.textContent = currentQuestionIndex < currentQuizSet.length - 1 ? "Pertanyaan Selanjutnya →" : "Lihat Hasil Quiz 🎉";
+        }
+
+        window.nextQuestion = function() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuizSet.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        };
+
+        function finishQuiz() {
+            document.getElementById("quiz-active").classList.add("hidden");
+            document.getElementById("quiz-result").classList.remove("hidden");
+
+            const today = getTodayStr();
+            const isFirstDailyToday = currentUser.lastQuizDate !== today;
+
+            const questionXP = currentQuizScore * 25;
+            const bonusXP = isFirstDailyToday ? 50 : 20;
+            const earnedXP = questionXP + bonusXP;
+
+            currentUser.xp += earnedXP;
+
+            if (isFirstDailyToday) {
+                currentUser.streak += 1;
+                currentUser.lastQuizDate = today;
+                document.getElementById("quiz-result-subtitle").textContent = "Quiz Harian telah selesai!";
+                document.getElementById("quiz-streak-banner-text").textContent = `+1 Daily Streak! Total Streak kamu sekarang ${currentUser.streak} Hari 🔥`;
+            } else {
+                document.getElementById("quiz-result-subtitle").textContent = "Sesi Latihan Quiz Tambahan selesai!";
+                document.getElementById("quiz-streak-banner-text").textContent = `Streak harianmu sudah aman (${currentUser.streak} Hari). Terus berlatih!`;
+            }
+
+            syncCurrentUser();
+            updateAllUI();
+
+            document.getElementById("quiz-result-score").textContent = `${currentQuizScore} / ${currentQuizSet.length}`;
+            document.getElementById("quiz-result-xp").textContent = `+${earnedXP} XP`;
+
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
+            }
+            showToast(`Selamat! Kamu mendapatkan +${earnedXP} XP`, "xp");
+        }
+
+        // --- 10. MISI KAMPANYE (COOLDOWN 7 HARI) & POSTER MURNI AJAKAN ---
+        function renderMissions() {
+            const fullList = document.getElementById("missions-list");
+            const dashPreview = document.getElementById("dash-mission-preview");
+            fullList.innerHTML = "";
+            dashPreview.innerHTML = "";
+
+            CAMPAIGNS_DATA.forEach((m, index) => {
+                const cd = getMissionCooldownStatus(m.id);
+                const isDone = cd.onCooldown;
+                const statusLabel = isDone
+                    ? `Tersedia lagi dalam ${cd.daysLeft} hari`
+                    : "Buka Misi →";
+
+                const cardHTML = `
+                    <div onclick="openMissionModal('${m.id}')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border ${isDone ? 'border-sky-300 bg-sky-50/40' : 'border-blue-100 hover:border-smart-primary'} transition flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-11 h-11 rounded-xl ${isDone ? 'bg-sky-100' : 'bg-smart-light'} flex items-center justify-center text-xl shrink-0 border border-blue-100">
+                                ${m.badgeIcon}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-smart-dark">${m.tag}</span>
+                                    ${isDone ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-smart-sky">✓ Klaim Minggu Ini</span>` : ''}
+                                </div>
+                                <h4 class="font-display font-bold text-sm text-smart-navy mt-1">${m.title}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${m.shortDesc}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg ${isDone ? 'bg-sky-100 text-smart-sky' : 'bg-blue-100 text-smart-primary'}">
+                                +${m.xp} XP
+                            </span>
+                            <p class="text-[10px] font-semibold ${isDone ? 'text-smart-sky' : 'text-smart-primary'} mt-2">${statusLabel}</p>
+                        </div>
+                    </div>
+                `;
+
+                fullList.insertAdjacentHTML("beforeend", cardHTML);
+                if (index < 2) {
+                    dashPreview.insertAdjacentHTML("beforeend", cardHTML);
+                }
+            });
+        }
+
+        window.openMissionModal = function(missionId) {
+            const mission = CAMPAIGNS_DATA.find(m => m.id === missionId);
+            if (!mission) return;
+
+            selectedMissionId = missionId;
+            selectedProofBase64 = null;
+
+            document.getElementById("modal-mission-tag").textContent = mission.tag;
+            document.getElementById("modal-mission-title").textContent = mission.title;
+            document.getElementById("modal-mission-xp").textContent = `+${mission.xp} XP`;
+            document.getElementById("modal-mission-caption").value = mission.caption;
+
+            clearProofFile();
+
+            const cd = getMissionCooldownStatus(missionId);
+            if (cd.onCooldown) {
+                document.getElementById("mission-completed-box").classList.remove("hidden");
+                document.getElementById("mission-cooldown-text").textContent = `Misi ini dibatasi 1x seminggu. Tersedia lagi dalam ${cd.daysLeft} hari (${cd.hoursLeft} jam).`;
+                document.getElementById("mission-upload-area").classList.add("hidden");
+            } else {
+                document.getElementById("mission-completed-box").classList.add("hidden");
+                document.getElementById("mission-upload-area").classList.remove("hidden");
+            }
+
+            generateCampaignPoster(mission);
+            document.getElementById("mission-modal").classList.remove("hidden");
+        };
+
+        window.closeMissionModal = function() {
+            document.getElementById("mission-modal").classList.add("hidden");
+        };
+
+        // Generator Poster HTML5 Canvas: Murni Ajakan Positif (Tanpa Ambalan & Tanpa Nama Pengkampanye)
+        function generateCampaignPoster(mission) {
+            const canvas = document.getElementById("poster-canvas");
+            const ctx = canvas.getContext("2d");
+            const W = canvas.width;
+            const H = canvas.height;
+
+            // 1. Background Gradient Biru Modern
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, mission.themeColors[0]);
+            grad.addColorStop(0.6, mission.themeColors[1]);
+            grad.addColorStop(1, "#0F172A");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Dekorasi Lingkaran Geometris
+            ctx.save();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+            ctx.beginPath();
+            ctx.arc(W * 0.85, H * 0.15, 180, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(W * 0.12, H * 0.82, 220, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 3. Bingkai Cyan/Biru Muda Bagian Dalam
+            ctx.strokeStyle = mission.themeColors[2];
+            ctx.lineWidth = 6;
+            ctx.strokeRect(28, 28, W - 56, H - 56);
+
+            // 4. Header Platform Edukasi
+            ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+            ctx.beginPath();
+            ctx.roundRect(70, 56, W - 140, 54, 16);
+            ctx.fill();
+
+            ctx.fillStyle = "#7DD3FC";
+            ctx.font = "bold 21px 'Plus Jakarta Sans', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("AWM SMART • KAMPANYE EDUKASI", W / 2, 90);
+
+            // 5. Ikon Besar di Tengah Atas
+            ctx.font = "108px sans-serif";
+            ctx.fillText(mission.badgeIcon, W / 2, 248);
+
+            // 6. Badge Kategori
+            ctx.fillStyle = mission.themeColors[2];
+            ctx.beginPath();
+            ctx.roundRect(W / 2 - 125, 285, 250, 38, 19);
+            ctx.fill();
+
+            ctx.fillStyle = "#0F172A";
+            ctx.font = "800 17px 'Inter', sans-serif";
+            ctx.fillText(mission.tag.toUpperCase(), W / 2, 310);
+
+            // 7. Headline Utama Poster
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "800 44px 'Plus Jakarta Sans', sans-serif";
+            const lines = mission.posterHeadline.split("
+");
+            lines.forEach((line, i) => {
+                ctx.fillText(line, W / 2, 390 + i * 54);
+            });
+
+            // 8. Subheadline / Pesan Ajakan (Word Wrap)
+            ctx.fillStyle = "#E0F2FE";
+            ctx.font = "500 22px 'Inter', sans-serif";
+            wrapCanvasText(ctx, mission.posterSub, W / 2, 515, W - 125, 32);
+
+            // 9. Footer Ajakan Singkat (Tanpa Nama & Tanpa Ambalan)
+            ctx.fillStyle = "rgba(15, 23, 42, 0.5)";
+            ctx.beginPath();
+            ctx.roundRect(70, H - 115, W - 140, 58, 16);
+            ctx.fill();
+
+            ctx.fillStyle = "#BAE6FD";
+            ctx.font = "bold 18px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText("MARI BERGERAK BERSAMA UNTUK MASA DEPAN!", W / 2, H - 79);
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(" ");
+            let line = "";
+            let currentY = y;
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + " ";
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line, x, currentY);
+                    line = words[n] + " ";
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, currentY);
+        }
+
+        window.downloadPoster = function() {
+            const canvas = document.getElementById("poster-canvas");
+            const link = document.createElement("a");
+            link.download = `Poster_AWMSMART_${selectedMissionId}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            showToast("Poster berhasil diunduh! Silakan bagikan ke Story/Medsos.", "success");
+        };
+
+        window.copyMissionCaption = function() {
+            const textarea = document.getElementById("modal-mission-caption");
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                showToast("Caption kampanye berhasil disalin!", "success");
+            } catch (err) {
+                showToast("Gagal menyalin teks, silakan salin manual.", "error");
+            }
+        };
+
+        window.handleProofFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                showToast("Harap pilih file gambar (JPG/PNG).", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedProofBase64 = e.target.result;
+                document.getElementById("proof-preview-img").src = selectedProofBase64;
+                document.getElementById("proof-preview-container").classList.remove("hidden");
+                document.getElementById("upload-dropzone").classList.add("hidden");
+
+                const claimBtn = document.getElementById("claim-mission-btn");
+                claimBtn.disabled = false;
+                claimBtn.className = "w-full py-3 bg-gradient-to-r from-smart-dark to-smart-primary hover:opacity-95 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer";
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearProofFile = function() {
+            selectedProofBase64 = null;
+            document.getElementById("proof-file-input").value = "";
+            document.getElementById("proof-preview-container").classList.add("hidden");
+            document.getElementById("upload-dropzone").classList.remove("hidden");
+
+            const claimBtn = document.getElementById("claim-mission-btn");
+            claimBtn.disabled = true;
+            claimBtn.className = "w-full py-3 bg-slate-300 text-slate-500 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-not-allowed";
+        };
+
+        window.submitMissionProof = function() {
+            if (!selectedMissionId || !selectedProofBase64) {
+                showToast("Unggah bukti screenshot terlebih dahulu!", "error");
+                return;
+            }
+
+            const cd = getMissionCooldownStatus(selectedMissionId);
+            if (cd.onCooldown) {
+                showToast(`Misi ini sudah diklaim minggu ini. Tersedia lagi dalam ${cd.daysLeft} hari.`, "error");
+                return;
+            }
+
+            const mission = CAMPAIGNS_DATA.find(m => m.id === selectedMissionId);
+            if (!mission) return;
+
+            currentUser.missionClaims[selectedMissionId] = Date.now();
+            currentUser.xp += mission.xp;
+            syncCurrentUser();
+            updateAllUI();
+
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            }
+            showToast(`Misi terverifikasi! Kamu meraih +${mission.xp} XP`, "xp");
+            closeMissionModal();
+        };
+
+        // --- 11. LEADERBOARD GLOBAL & LENCANA ---
+        function renderLeaderboard() {
+            const fullList = document.getElementById("full-leaderboard-list");
+            const dashPreview = document.getElementById("dash-leaderboard-preview");
+
+            const memberMap = new Map();
+
+            // 1. Masukkan data simulasi dasar
+            MOCK_MEMBERS.forEach(m => {
+                memberMap.set(m.username, { ...m, isMe: false });
+            });
+
+            // 2. Gabungkan seluruh pengguna yang pernah mendaftar di penyimpanan lokal
+            getUsersDB().forEach(u => {
+                memberMap.set(u.username, {
+                    username: u.username,
+                    fullName: u.fullName || u.username,
+                    xp: Number(u.xp) || 0,
+                    streak: Number(u.streak) || 0,
+                    isMe: currentUser && currentUser.username === u.username
+                });
+            });
+
+            // 3. Gabungkan seluruh pengguna dari Firestore Cloud Leaderboard
+            cloudLeaderboardMembers.forEach(u => {
+                memberMap.set(u.username, {
+                    username: u.username,
+                    fullName: u.fullName || u.username,
+                    xp: Number(u.xp) || 0,
+                    streak: Number(u.streak) || 0,
+                    isMe: currentUser && currentUser.username === u.username
+                });
+            });
+
+            // 4. Pastikan akun yang sedang aktif selalu ter-update
+            if (currentUser) {
+                memberMap.set(currentUser.username, {
+                    username: currentUser.username,
+                    fullName: currentUser.fullName || currentUser.username,
+                    xp: Number(currentUser.xp) || 0,
+                    streak: Number(currentUser.streak) || 0,
+                    isMe: true
+                });
+            }
+
+            const combined = Array.from(memberMap.values()).sort((a, b) => b.xp - a.xp);
+
+            // Render Top 3 untuk Dashboard
+            dashPreview.innerHTML = "";
+            combined.slice(0, 3).forEach((m, idx) => {
+                const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉";
+                const rankInfo = getTunasRank(m.xp);
+                dashPreview.insertAdjacentHTML("beforeend", `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl ${m.isMe ? 'bg-blue-50 border border-blue-300' : 'bg-smart-light/60'}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-base">${medal}</span>
+                            <div>
+                                <p class="text-xs font-bold text-smart-navy">${m.fullName} ${m.isMe ? '(Kamu)' : ''}</p>
+                                <p class="text-[10px] text-slate-500">${rankInfo.title} • 🔥 ${m.streak}d</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-smart-primary">${m.xp} XP</span>
+                    </div>
+                `);
+            });
+
+            // Render Full Leaderboard
+            fullList.innerHTML = "";
+            combined.forEach((m, idx) => {
+                const rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+                const rankInfo = getTunasRank(m.xp);
+                fullList.insertAdjacentHTML("beforeend", `
+                    <div class="flex items-center justify-between p-3 rounded-xl border ${m.isMe ? 'bg-blue-50 border-smart-primary shadow-xs' : 'bg-white border-blue-100'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 text-center font-display font-extrabold text-sm text-smart-navy">${rankBadge}</span>
+                            <div>
+                                <p class="text-xs font-bold text-smart-navy">${m.fullName} ${m.isMe ? '<span class="text-[10px] bg-smart-primary text-white px-1.5 py-0.5 rounded ml-1">Kamu</span>' : ''}</p>
+                                <p class="text-[11px] text-slate-500">${rankInfo.title} • 🔥 ${m.streak} Hari</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-extrabold text-smart-primary">${m.xp} XP</span>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
+        function renderBadges() {
+            const container = document.getElementById("profile-badges");
+            const badges = [
+                { icon: "🔥", name: "Api Disiplin", desc: "Streak ≥ 3 Hari", unlocked: currentUser.streak >= 3 },
+                { icon: "🛡️", name: "Duta Anti-Narkoba", desc: "Share Anti-Narkoba", unlocked: Boolean(currentUser.missionClaims["misi_narkoba"]) },
+                { icon: "🚫", name: "Pelopor Anti-Judol", desc: "Share Anti-Judol", unlocked: Boolean(currentUser.missionClaims["misi_judol"]) },
+                { icon: "🌿", name: "Tunas Tumbuh", desc: "Capai 200 XP", unlocked: currentUser.xp >= 200 },
+                { icon: "🌸", name: "Tunas Mekar", desc: "Capai 500 XP", unlocked: currentUser.xp >= 500 },
+                { icon: "🌳", name: "Tunas Utama", desc: "Capai 1000 XP", unlocked: currentUser.xp >= 1000 }
+            ];
+
+            container.innerHTML = badges.map(b => `
+                <div class="p-2.5 rounded-xl border ${b.unlocked ? 'bg-blue-50/80 border-blue-300' : 'bg-slate-50 border-slate-200 opacity-50 grayscale'}">
+                    <div class="text-2xl mb-1">${b.icon}</div>
+                    <p class="text-[11px] font-bold text-smart-navy leading-tight">${b.name}</p>
+                    <p class="text-[9px] text-slate-500 mt-0.5">${b.desc}</p>
+                </div>
+            `).join("");
+        }
+
+        // --- 12. INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.addEventListener("load", async () => {
+            await initFirebaseSync();
+            try {
+                const savedUser = JSON.parse(localStorage.getItem(STORAGE_CURRENT_KEY));
+                if (savedUser && savedUser.username) {
+                    currentUser = normalizeMissionClaims(savedUser);
+                    syncUserToCloudLeaderboard(currentUser);
+                    enterMainApp();
+                }
+            } catch (e) {
+                console.error("Gagal memuat sesi:", e);
+            }
+        });
+    </script>
+</body>
+</html>
